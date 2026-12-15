@@ -55,6 +55,9 @@ here aren't ported there, or theirs here, unless the owner asks.
   points, 3 a win and 1 a tie, `confPts`). Postseason games
   (`isKnockout`: any type but 'regular') play 20-minute sudden-death
   overtimes until a goal. Never assume a regular-season game has a winner.
+- Polls: Settings → Poll size offers a Top 5 (the owner's ask, Dec. 2026),
+  10, 15 (the default), 20 or 25; picked before any game is played, the
+  preseason poll is redrawn at that size (`resizePreseasonPoll`).
 - Ratings are stored as `off`, `pit`, `def` and shown as OFF, MID, DEF.
   OVR = 0.4/0.3/0.3.
 - Every league has `league.sport = 'hockey'` so AAU History can detect it.

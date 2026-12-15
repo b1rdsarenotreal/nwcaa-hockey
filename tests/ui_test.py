@@ -55,6 +55,17 @@ with sync_playwright() as p:
     assert "OFF" in t and "MID" in t and "ATT" not in t
     assert pg.evaluate("document.getElementById('league-name').textContent") == "Ice Hockey"
 
+    # A Top 5 poll (the owner's ask, Dec. 2026): picked before any game, the
+    # preseason poll is redrawn with five teams; then back to the Top 15.
+    visit(pg, "#/settings")
+    assert pg.locator('#s-poll option[value="5"]').count() == 1
+    pg.select_option("#s-poll", "5"); pg.wait_for_timeout(300)
+    t = visit(pg, "#/rankings")
+    assert pg.locator(".pb-row:not(.pb-head)").count() == 5, pg.locator(".pb-row:not(.pb-head)").count()
+    assert "Top 5" in t
+    shot(pg, "a-top5")
+    visit(pg, "#/settings"); pg.select_option("#s-poll", "15"); pg.wait_for_timeout(300)
+
     # Enter a tie by hand: goals by period, totals worked out; a tie needs
     # the 5-minute overtime, then it stands.
     visit(pg, "#/schedule")

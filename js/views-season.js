@@ -1,16 +1,16 @@
 // Season pages: home, schedule, standings, rankings and postseason.
 
-import { ctx, S, app, modal, $, $$, esc, toast, changed, persist, cache, team, teamOptions, teamNames, confLogo, confHref, confColor, confInfo, gameCard, compactCard, placeholderCard, bindGameCards, openGame, resultText, periodNote, DAY_NAMES, readableOn, teamInfo, logoImg, teamHref, seasonLabel } from './ui.js?v=20261214183133';
-import { isFinal, winnerOf, resultFor, records, rpi, rating, indexName, usesNpi, NPI_DIALS, confStandings, conferences, regSeasonChamp, regSeasonChamps, TIEBREAKERS, quadrants, quadCuts, isIndependent, INDEPENDENT, kpi, usesKpi } from './standings.js?v=20261214183133';
-import { latestPoll, generatePoll, pollRankMap, pollSizeOf, VOTER_PANEL, voterStyle, votersOf, addRandomVoter, removeVoter, pollTies, tieLabel } from './polls.js?v=20261214183133';
-import { ovr } from './sim.js?v=20261214183133';
-import { simGames, addGame, weekName } from './league.js?v=20261214183133';
-import { confClashes, CONF_FORMATS, confFormatName, confKind , regionalFirstRound, isCustomFormat, customBracketOf, nodeTeams as cbNodeTeams, nodeNeeded as cbNeeded, refLabel as cbRefLabel } from './postseason.js?v=20261214183133';
-import { bracketLibrary, onBracketLibraryLoaded } from './bracket-library.js?v=20261214183133';
-import { poolStandings, DAYS as CB_DAYS, DAY_NAMES as CB_DAY_NAMES, condState as cbCondState } from './custom-bracket.js?v=20261214183133';
-import { COMMITTEE_TIERS, gameVenue, COMMITTEE_SHORT, committeeSheet, compareTeams, mcwsVenue, postWeeks, regWeeksOf, ncaaConfig, hasSupers, noRegionals, fieldSize, wsTeams, formatSummary, shownSeed, postseasonBonus, defaultConfTourneySize, confTourneySeeds, reseedConfTourney, proposeField, lockField, pods, nodeTeams, nodeNeeded, runnerUp, committeeOrder, autoBids, refLabel, setConfFormat, ensureLayout, confHost, setConfHost, mcwsHistory, selectionBoard, setAtLarge, confirmField, unconfirmField, bracketology, BRACKETOLOGY_FROM_WEEK } from './postseason.js?v=20261214183133';
-import { fmtPct, hashStr } from './util.js?v=20261214183133';
-import { DAY_ORDER, CONF_WEEKENDS, applyConfWeekend } from './schedule.js?v=20261214183133';
+import { ctx, S, app, modal, $, $$, esc, toast, changed, persist, cache, team, teamOptions, teamNames, confLogo, confHref, confColor, confInfo, gameCard, compactCard, placeholderCard, bindGameCards, openGame, resultText, periodNote, DAY_NAMES, readableOn, teamInfo, logoImg, teamHref, seasonLabel } from './ui.js?v=20261214202006';
+import { isFinal, winnerOf, resultFor, records, rpi, rating, indexName, usesNpi, NPI_DIALS, confStandings, conferences, regSeasonChamp, regSeasonChamps, TIEBREAKERS, quadrants, quadCuts, isIndependent, INDEPENDENT, kpi, usesKpi } from './standings.js?v=20261214202006';
+import { latestPoll, generatePoll, pollRankMap, pollSizeOf, VOTER_PANEL, voterStyle, votersOf, addRandomVoter, removeVoter, pollTies, tieLabel } from './polls.js?v=20261214202006';
+import { ovr } from './sim.js?v=20261214202006';
+import { simGames, addGame, weekName } from './league.js?v=20261214202006';
+import { confClashes, CONF_FORMATS, confFormatName, confKind , regionalFirstRound, isCustomFormat, customBracketOf, nodeTeams as cbNodeTeams, nodeNeeded as cbNeeded, refLabel as cbRefLabel } from './postseason.js?v=20261214202006';
+import { bracketLibrary, onBracketLibraryLoaded } from './bracket-library.js?v=20261214202006';
+import { poolStandings, DAYS as CB_DAYS, DAY_NAMES as CB_DAY_NAMES, condState as cbCondState } from './custom-bracket.js?v=20261214202006';
+import { COMMITTEE_TIERS, gameVenue, COMMITTEE_SHORT, committeeSheet, compareTeams, mcwsVenue, postWeeks, regWeeksOf, ncaaConfig, hasSupers, noRegionals, fieldSize, wsTeams, formatSummary, shownSeed, postseasonBonus, defaultConfTourneySize, confTourneySeeds, reseedConfTourney, proposeField, lockField, pods, nodeTeams, nodeNeeded, runnerUp, committeeOrder, autoBids, refLabel, setConfFormat, ensureLayout, confHost, setConfHost, mcwsHistory, selectionBoard, setAtLarge, confirmField, unconfirmField, bracketology, BRACKETOLOGY_FROM_WEEK } from './postseason.js?v=20261214202006';
+import { fmtPct, hashStr } from './util.js?v=20261214202006';
+import { DAY_ORDER, CONF_WEEKENDS, applyConfWeekend } from './schedule.js?v=20261214202006';
 
 // " at Lynah Rink, Ithaca, N.Y." for a host school with a home rink.
 const atField = (s, school) => { const t = s.teams[school]; const f = [t?.stadium, t?.city].filter(Boolean).join(', '); return f ? ` at ${esc(f)}` : ''; };
@@ -64,7 +64,7 @@ export function renderHome() {
     <div class="grid" style="margin-top:16px">
       <div class="card"><h2>${poll ? (poll.week === 'final' ? 'Final poll' : poll.week === 0 ? 'Preseason poll' : `Week ${poll.week} poll`) : 'Poll'}</h2>
         <table><tbody>${(poll?.ranks || []).slice(0, 10).map((x, i) => `<tr><td class="num" style="width:28px">${i + 1}</td><td>${team(x.team, { rank: false })}</td><td class="num muted">${esc(x.record)}</td></tr>`).join('')}</tbody></table>
-        <p class="small"><a href="#/rankings">Full Top 15 and ${indexName(s)} →</a></p></div>
+        <p class="small"><a href="#/rankings">Full Top ${pollSizeOf(s)} and ${indexName(s)} →</a></p></div>
       <div class="card"><h2>Conference leaders</h2>
         <table><tbody>${leaders.map(({ c, top }) => `<tr><td style="width:30px"><a href="${confHref(c)}">${confLogo(c, 22)}</a></td><td>${top ? team(top.team) : '—'}</td><td class="num muted">${top ? `${top.cw}-${top.cl}-${top.ct || 0}` : ''}</td></tr>`).join('')}</tbody></table>
         <p class="small"><a href="#/standings">Standings →</a></p></div>
