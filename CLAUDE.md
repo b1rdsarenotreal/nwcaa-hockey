@@ -62,8 +62,8 @@ here aren't ported there, or theirs here, unless the owner asks.
   Friday and Saturday games; no games on weekends whose Saturday is Dec 14
   to Jan 1 (`breakWeek`). Every game is in a two-game series at one rink
   (the owner's rules, Nov. 2026; `confSeries: 'auto'`, `nonConf: 'fill'`):
-  a conference of `confTwiceMax` (7) or fewer plays everyone twice, a series
-  at each rink; a bigger one everyone once, the host swapping every year;
+  every conference plays everyone twice, a series at each rink, however
+  big it is (the owner's rule, Dec. 2026; `confTwiceMax` is no longer used);
   men's conferences then play at least `confMin` (24) conference games
   (the owner's rule, Nov. 2026; `scheduleVersion` 3 set it on men's saves):
   a conference short of it adds a series with some opponents (second

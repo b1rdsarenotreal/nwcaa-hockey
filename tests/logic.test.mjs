@@ -504,3 +504,21 @@ console.log(`${n} checks ok in ${Date.now() - t0} ms`);
   assert.deepEqual(P.pollRankMap(poll), { A: 1, B: 2, C: 2, D: 4, E: 4, F: 4, G: 7 });
   console.log('  tied poll ranks ok');
 }
+
+// Every conference, however big, plays each rival four times: a two-game
+// series at each rink (the owner's rule, Dec. 2026).
+{
+  const l = newLeague(); const s = currentSeason(l);
+  let k = 0;
+  for (const t of Object.values(s.teams)) if (t.conference !== 'Big Ten' && k < 6) { t.conference = 'Big Ten'; k++; }
+  rebuildSchedule(s, null);
+  const reg = s.games.filter(g => g.type === 'regular'), big = Object.keys(s.teams).filter(n => s.teams[n].conference === 'Big Ten');
+  assert.equal(big.length, 10);
+  for (let i = 0; i < big.length; i++) for (let j = i + 1; j < big.length; j++) {
+    const a = big[i], b = big[j], gs = reg.filter(g => (g.home === a && g.away === b) || (g.home === b && g.away === a));
+    assert.equal(gs.length, 4, `${a}-${b}: four meetings`);
+    assert.equal(gs.filter(g => g.home === a).length, 2, `${a}-${b}: two at each rink`);
+    assert.ok(gs.every(g => g.confGame), 'conference games');
+  }
+  console.log('  ten-team conference plays everyone four times ok');
+}

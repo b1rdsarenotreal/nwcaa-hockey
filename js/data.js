@@ -12,10 +12,10 @@
 // Minnesota Duluth 86, Colgate 84, UConn 78, Northeastern 72, Boston College 68,
 // Long Island 55, Delaware (a new program) 45.
 
-import { DEFAULT_LOGOS } from './logo-import.js?v=20261214172857';
-import { foundingChanges, playsHere } from './founding.js?v=20261214172857';
+import { DEFAULT_LOGOS } from './logo-import.js?v=20261214183133';
+import { foundingChanges, playsHere } from './founding.js?v=20261214183133';
 // For the tests: the same module instance the app uses.
-export { setFounding } from './founding.js?v=20261214172857';
+export { setFounding } from './founding.js?v=20261214183133';
 
 export const START_YEAR = 2030;
 

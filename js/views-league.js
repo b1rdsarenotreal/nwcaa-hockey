@@ -1,22 +1,22 @@
 // League pages: teams, team profiles, conferences, history, settings.
 
-import { readAauLogos, applyAauLogos, DEFAULT_LOGOS } from './logo-import.js?v=20261214172857';
-import { NWCAA_SCHOOLS, NWCAA_CONFERENCES, NWCAA_PROGRAMS } from './nwcaa-schools.js?v=20261214172857';
-import { realignmentFor, applyRealignment, skipRealignment, JOIN_RATING, onRealignmentLoaded } from './realign.js?v=20261214172857';
-import { ctx, S, app, modal, $, $$, esc, toast, changed, persist, flushSave, cache, team, teamInfo, logoImg, teamOptions, teamHref, confLogo, confHref, confInfo, confColor, imageFileToDataUrl, readableOn, openGame, resultText, periodNote, gameDateOf, seasonLabel, seasonSpan } from './ui.js?v=20261214172857';
-import { isFinal, winnerOf, resultFor, records, rpi, rating, indexName, usesNpi, confStandings, regSeasonChamp, regSeasonChamps, isIndependent } from './standings.js?v=20261214172857';
-import { ovr } from './sim.js?v=20261214172857';
-import { latestPoll, pollRankMap, pollSizeOf, POLL_SIZES, DEFAULT_POLL_SIZE } from './polls.js?v=20261214172857';
-import { addTeam, removeTeam, renameTeam, addConference, renameConference, deleteConference, rebuildSchedule, startNextSeason, weekName, newLeague, beginOffseason, draftRemoveTeam, draftRestoreTeam, draftWarnings, coachName, coachSchool, hireCoach, newCoach, availableCoaches, backfillHitsErrors, placeRemaining, clearPoints, pointsLeft, migrateLeague, applyAlignment, canApplyAlignment, syncCoachBonus, devTotal, coachResumes, coachPrestige, prestigeLabel, coachBonus, programPrestiges, programLabel, fitLabel, prestigeOf, syncRecruiting, coachShortlist, hireUnnamed } from './league.js?v=20261214172857';
-import { starsLabel, describeUnit, POS, RATING_LABEL } from './recruiting.js?v=20261214172857';
-import { hotSeat, HEAT } from './hotseat.js?v=20261214172857';
-import { setRating } from './ratings.js?v=20261214172857';
-import { confFormatName, aqConferences, aqMinOf, postseasonFinish, postseasonDetail, postseasonRecord, wsTeams, postWeeks, regWeeksOf, ncaaConfig, ncaaProblems, fieldSize, hasSupers, formatSummary, proposeField, DEFAULT_NCAA, mcwsVenue, allEvents, gameVenue } from './postseason.js?v=20261214172857';
-import { DEFAULT_TOURNEY_WEEKS, DEFAULT_REG_WEEKS, DEFAULT_CONF_MATCHES, DEFAULT_MAX_MATCHES, confTarget } from './schedule.js?v=20261214172857';
-import { exportLeague, clearLeague } from './store.js?v=20261214172857';
-import { conferencesFor, sideOf } from './data.js?v=20261214172857';
-import { clamp, fmtPct } from './util.js?v=20261214172857';
-import { recordBook, teamPollHistory, headToHead } from './records.js?v=20261214172857';
+import { readAauLogos, applyAauLogos, DEFAULT_LOGOS } from './logo-import.js?v=20261214183133';
+import { NWCAA_SCHOOLS, NWCAA_CONFERENCES, NWCAA_PROGRAMS } from './nwcaa-schools.js?v=20261214183133';
+import { realignmentFor, applyRealignment, skipRealignment, JOIN_RATING, onRealignmentLoaded } from './realign.js?v=20261214183133';
+import { ctx, S, app, modal, $, $$, esc, toast, changed, persist, flushSave, cache, team, teamInfo, logoImg, teamOptions, teamHref, confLogo, confHref, confInfo, confColor, imageFileToDataUrl, readableOn, openGame, resultText, periodNote, gameDateOf, seasonLabel, seasonSpan } from './ui.js?v=20261214183133';
+import { isFinal, winnerOf, resultFor, records, rpi, rating, indexName, usesNpi, confStandings, regSeasonChamp, regSeasonChamps, isIndependent } from './standings.js?v=20261214183133';
+import { ovr } from './sim.js?v=20261214183133';
+import { latestPoll, pollRankMap, pollSizeOf, POLL_SIZES, DEFAULT_POLL_SIZE } from './polls.js?v=20261214183133';
+import { addTeam, removeTeam, renameTeam, addConference, renameConference, deleteConference, rebuildSchedule, startNextSeason, weekName, newLeague, beginOffseason, draftRemoveTeam, draftRestoreTeam, draftWarnings, coachName, coachSchool, hireCoach, newCoach, availableCoaches, backfillHitsErrors, placeRemaining, clearPoints, pointsLeft, migrateLeague, applyAlignment, canApplyAlignment, syncCoachBonus, devTotal, coachResumes, coachPrestige, prestigeLabel, coachBonus, programPrestiges, programLabel, fitLabel, prestigeOf, syncRecruiting, coachShortlist, hireUnnamed } from './league.js?v=20261214183133';
+import { starsLabel, describeUnit, POS, RATING_LABEL } from './recruiting.js?v=20261214183133';
+import { hotSeat, HEAT } from './hotseat.js?v=20261214183133';
+import { setRating } from './ratings.js?v=20261214183133';
+import { confFormatName, aqConferences, aqMinOf, postseasonFinish, postseasonDetail, postseasonRecord, wsTeams, postWeeks, regWeeksOf, ncaaConfig, ncaaProblems, fieldSize, hasSupers, formatSummary, proposeField, DEFAULT_NCAA, mcwsVenue, allEvents, gameVenue } from './postseason.js?v=20261214183133';
+import { DEFAULT_TOURNEY_WEEKS, DEFAULT_REG_WEEKS, DEFAULT_CONF_MATCHES, DEFAULT_MAX_MATCHES, confTarget } from './schedule.js?v=20261214183133';
+import { exportLeague, clearLeague } from './store.js?v=20261214183133';
+import { conferencesFor, sideOf } from './data.js?v=20261214183133';
+import { clamp, fmtPct } from './util.js?v=20261214183133';
+import { recordBook, teamPollHistory, headToHead } from './records.js?v=20261214183133';
 
 const ui = { confFilter: '', ncaaDraft: null, teamSort: { k: 'ovr', dir: -1 }, coachSort: { k: 'now', dir: -1 }, teamTab: 'season', histTab: 'champions', recYear: null, h2hSort: { k: 'g', dir: -1 }, h2hFilter: 'all', memberSort: { k: 'titles', dir: -1 } };
 
@@ -1190,7 +1190,7 @@ export function renderSettings() {
         <label class="field">Most conference games per team <input type="number" id="s-cm" min="2" max="24" value="${cs.confMatches ?? DEFAULT_CONF_MATCHES}"></label>
         <label class="field">Regular-season games per team <input type="number" id="s-max" min="20" max="40" step="2" value="${cs.maxMatches ?? DEFAULT_MAX_MATCHES}"></label>
         <p class="small">About <b>${gamesEstimate(cs, cur)}</b> games per team.</p>
-        <p class="small muted">Used for every new schedule: the next season, or "Rebuild schedule" before any games are played. ${seasonLabel(cur.year)} runs ${regWeeksOf(cur)} weeks from the first Monday in October, Friday and Saturday games with a holiday break in late December. ${(cs.nonConf || 'fill') === 'fill' ? `Every game is part of a two-game weekend series at one rink. Conference: in a conference of ${cs.confTwiceMax ?? 7} teams or fewer, two series against each opponent, one at each rink; in a bigger one, one series against each, the host swapping every year.${cs.confMin ? ` A conference short of ${cs.confMin} conference games adds series (second meetings, at the other rink, or third meetings) so every member plays at least that many.` : ''} Non-conference: series against a different team from another conference each time (nearby teams of a similar level first) until a team has about the games above.` : `Every pair of teams meets: conference opponents in weekend series (${(cs.confSeries || 'split') === 'twice' ? 'two series, one at each rink' : 'a home-and-home, Friday at one rink and Saturday at the other'}), everyone else ${(cs.nonConf || 'single') === 'series' ? 'in one two-game series' : 'once'}.`} Non-conference games come early, conference games later.</p>
+        <p class="small muted">Used for every new schedule: the next season, or "Rebuild schedule" before any games are played. ${seasonLabel(cur.year)} runs ${regWeeksOf(cur)} weeks from the first Monday in October, Friday and Saturday games with a holiday break in late December. ${(cs.nonConf || 'fill') === 'fill' ? `Every game is part of a two-game weekend series at one rink. Conference: two series against each opponent, one at each rink, however many teams the conference has.${cs.confMin ? ` A conference short of ${cs.confMin} conference games adds series (third meetings) so every member plays at least that many.` : ''} Non-conference: series against a different team from another conference each time (nearby teams of a similar level first) until a team has about the games above.` : `Every pair of teams meets: conference opponents in weekend series (${(cs.confSeries || 'split') === 'twice' ? 'two series, one at each rink' : 'a home-and-home, Friday at one rink and Saturday at the other'}), everyone else ${(cs.nonConf || 'single') === 'series' ? 'in one two-game series' : 'once'}.`} Non-conference games come early, conference games later.</p>
       </div>
       <div class="card stack ncaa-card"><h2>NWCAA National Tournament</h2>
         <label class="field">Format <select id="n-mode"><option value="reg" ${nc.regionals ? 'selected' : ''}>Regions, then the Frozen Four</option><option value="none" ${nc.regionals ? '' : 'selected'}>No regions: the whole field at the Frozen Four site</option></select></label>

@@ -4,11 +4,10 @@
 //
 // Every game is part of a two-game weekend series at one rink (the owner's
 // rules, Nov. 2026; both sides, `confSeries: 'auto'`, `nonConf: 'fill'`):
-// - conference: in a conference of `confTwiceMax` (7) teams or fewer, two
-//   series against each opponent, one at each rink (4 games); in a bigger
-//   one, one series against each, the host swapping every year; then, if a
-//   conference comes up short of `confMin` games (men's 24), extra series
-//   (second or third meetings) bring every member up to it;
+// - conference: two series against each opponent, one at each rink (4
+//   games), however big the conference (the owner's rule, Dec. 2026); then,
+//   if a conference comes up short of `confMin` games (men's 24), extra
+//   series (third meetings) bring every member up to it;
 // - non-conference: a series against every team from the other conferences
 //   (the owner's rule, Dec. 2026; a single game instead where a team would
 //   go past the cap; `ncEveryone: false` turns it off), then more series,
@@ -22,23 +21,23 @@
 // later), so the season fills `regWeeks` (22).
 // When `prev` (last season) is given, series hosts swap from last year.
 
-import { isIndependent } from './standings.js?v=20261214172857';
-import { cityPoint, miles } from './geo.js?v=20261214172857';
-import { rng, shuffle, hashStr } from './util.js?v=20261214172857';
-import { spreadConfHomes } from './homeaway.js?v=20261214172857';
+import { isIndependent } from './standings.js?v=20261214183133';
+import { cityPoint, miles } from './geo.js?v=20261214183133';
+import { rng, shuffle, hashStr } from './util.js?v=20261214183133';
+import { spreadConfHomes } from './homeaway.js?v=20261214183133';
 
 export const DEFAULT_REG_WEEKS = 22;
 export const DEFAULT_TOURNEY_WEEKS = 0; // kept for older code paths
 export const PER_WEEK = 2; // games a weekend (Friday and Saturday)
 export const DEFAULT_CONF_MATCHES = 40; // no cap: everyone plays the whole conference schedule
 export const DEFAULT_MAX_MATCHES = 34; // games a team plays, non-conference series filling up to it
-export const TWICE_MAX = 7; // conferences this size or smaller play everyone twice
+export const TWICE_MAX = 7; // no longer used: every conference plays everyone twice (kept for old saves' settings)
 export const MAX_CONF_WEEKS = 22;
 
 // Conference games against each opponent: a home-and-home pair ('split'),
 // or two series of two ('twice').
 export const DOUBLE_ROUND_ROBIN_MAX = 99;
-export const confGamesPerOpponent = (mode, n = 0, twiceMax = TWICE_MAX) => (mode === 'twice' || (mode === 'auto' && n <= twiceMax) ? 4 : 2);
+export const confGamesPerOpponent = mode => (mode === 'twice' || mode === 'auto' ? 4 : 2);
 export const confTarget = (n, max = DEFAULT_CONF_MATCHES, mode = 'auto', twiceMax = TWICE_MAX) => (n < 2 ? 0 : Math.min((n - 1) * confGamesPerOpponent(mode, n, twiceMax), max));
 
 // Kept for older code paths that read these.
@@ -345,10 +344,9 @@ function drawSchedule(season, seed, prev) {
   };
 
   // Every meeting: { a, b, kind: 'split' | 'host' | 'single', host, conf }.
-  const twiceMax = st.confTwiceMax ?? TWICE_MAX;
   const size = {};
   for (const n of names) if (!isIndependent(teams[n].conference)) size[teams[n].conference] = (size[teams[n].conference] || 0) + 1;
-  const modeOf = conf => (confMode === 'auto' ? (size[conf] <= twiceMax ? 'twice' : 'once') : confMode);
+  const modeOf = () => (confMode === 'auto' ? 'twice' : confMode);
   const meetings = [], onceEdges = [];
   for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
     let [a, b] = shuffle([names[i], names[j]], r);
