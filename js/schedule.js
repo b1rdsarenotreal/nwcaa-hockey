@@ -9,9 +9,11 @@
 //   one, one series against each, the host swapping every year; then, if a
 //   conference comes up short of `confMin` games (men's 24), extra series
 //   (second or third meetings) bring every member up to it;
-// - non-conference: series against teams from other conferences, a
-//   different one each time and nearby teams of a similar level first,
-//   until a team has about `maxMatches` (34) games.
+// - non-conference: a series against every team from the other conferences
+//   (the owner's rule, Dec. 2026; a single game instead where a team would
+//   go past the cap; `ncEveryone: false` turns it off), then more series,
+//   nearby teams of a similar level first, until a team has about
+//   `maxMatches` (34) games.
 // Older settings still work: `confSeries` 'split' (a home-and-home, Friday
 // at one rink and Saturday at the other) or 'twice', `nonConf` 'single'
 // (one game against everyone) or 'series' (a series against everyone).
@@ -20,10 +22,10 @@
 // later), so the season fills `regWeeks` (22).
 // When `prev` (last season) is given, series hosts swap from last year.
 
-import { isIndependent } from './standings.js?v=20261214161721';
-import { cityPoint, miles } from './geo.js?v=20261214161721';
-import { rng, shuffle, hashStr } from './util.js?v=20261214161721';
-import { spreadConfHomes } from './homeaway.js?v=20261214161721';
+import { isIndependent } from './standings.js?v=20261214172857';
+import { cityPoint, miles } from './geo.js?v=20261214172857';
+import { rng, shuffle, hashStr } from './util.js?v=20261214172857';
+import { spreadConfHomes } from './homeaway.js?v=20261214172857';
 
 export const DEFAULT_REG_WEEKS = 22;
 export const DEFAULT_TOURNEY_WEEKS = 0; // kept for older code paths
@@ -424,13 +426,44 @@ function drawSchedule(season, seed, prev) {
   // similar level, until it has about `maxMatches` games.
   if (ncMode === 'fill') {
     const cap = st.maxMatches ?? DEFAULT_MAX_MATCHES;
+    // Every team from the other conferences at least once (the owner's
+    // rule, Dec. 2026): a series at one rink, or a single game where a team
+    // would otherwise go past the cap (pairs of two such teams first).
+    const firstMet = new Map();
+    if (st.ncEveryone !== false) {
+      const pairs = [];
+      for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) if (!rival(teams, names[i], names[j])) pairs.push([names[i], names[j]]);
+      const total = Object.fromEntries(names.map(n => [n, 0]));
+      for (const m of meetings) { const g = m.kind === 'single' ? 1 : 2; total[m.a] += g; total[m.b] += g; }
+      for (const [a, b] of pairs) { total[a] += 2; total[b] += 2; }
+      const single = new Set();
+      for (let guard = 0; guard < pairs.length; guard++) {
+        const over = n => total[n] - cap;
+        let best = null, bs = -Infinity;
+        for (const [a, b] of pairs) {
+          const k = key(a, b);
+          if (single.has(k) || (over(a) <= 0 && over(b) <= 0)) continue;
+          const sc = Math.min(over(a), over(b)) * 10 + Math.max(over(a), over(b)) + r();
+          if (sc > bs) { bs = sc; best = [a, b]; }
+        }
+        if (!best) break;
+        single.add(key(...best)); total[best[0]]--; total[best[1]]--;
+      }
+      for (const [p, q] of shuffle(pairs, r)) {
+        let [x, y] = shuffle([p, q], r);
+        if (lastHost(x, y) === x) [x, y] = [y, x];
+        if (single.has(key(p, q))) meetings.push({ a: x, b: y, kind: 'single', conf: false });
+        else meetings.push({ a: x, b: y, kind: 'host', host: null, conf: false, swap: !!lastHost(x, y) });
+        firstMet.set(key(p, q), 1);
+      }
+    }
     const want = Object.fromEntries(names.map(n => [n, cap]));
     for (const m of meetings) { const g = m.kind === 'single' ? 1 : 2; want[m.a] -= g; want[m.b] -= g; }
     for (const n of names) want[n] = Math.max(0, Math.floor(want[n] / 2));
     const pts = Object.fromEntries(names.map(n => [n, cityPoint(teams[n].city)]));
     const dist = (a, b) => (pts[a] && pts[b] ? miles(pts[a], pts[b]) : 900);
     const lvl = t => (teams[t].off ?? 65) * 0.4 + (teams[t].pit ?? 65) * 0.3 + (teams[t].def ?? 65) * 0.3;
-    const met = new Map();
+    const met = new Map(firstMet);
     for (let pass = 0; pass < 2; pass++) for (let progress = true; progress;) {
       progress = false;
       for (const a of shuffle(names, r).sort((x, y) => want[y] - want[x])) {

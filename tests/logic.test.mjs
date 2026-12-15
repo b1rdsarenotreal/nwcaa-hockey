@@ -109,7 +109,7 @@ for (const side of ['women']) check(`${side}'s schedule: two-game series, confer
   const names = Object.keys(s.teams);
   for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
     const [a, b] = [names[i], names[j]], list = meets[[a, b].sort().join('|')] || [];
-    if (s.teams[a].conference !== s.teams[b].conference) { assert.ok(list.length % 2 === 0, `${a}-${b}`); /* whole series: a small league meets some non-conference teams more than twice */ assert.ok(list.every(x => !x.confGame)); continue; }
+    if (s.teams[a].conference !== s.teams[b].conference) { assert.ok(list.length >= 1, `${a}-${b}: every non-conference team at least once`); assert.ok(list.length % 2 === 0 || list.length === 1, `${a}-${b}: series, or one game for a team at the cap`); /* a small league meets some non-conference teams more than twice */ assert.ok(list.every(x => !x.confGame)); continue; }
     assert.ok(list.every(x => x.confGame));
     if (size[s.teams[a].conference] <= 7) { assert.ok(list.length >= 4, `${a}-${b}`); assert.ok(list.some(x => x.home === a) && list.some(x => x.home === b), 'a series at each rink'); }
     else if (side === 'women') assert.equal(list.length, 2, `${a}-${b}: one series`);

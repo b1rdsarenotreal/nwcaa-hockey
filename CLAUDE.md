@@ -69,8 +69,10 @@ here aren't ported there, or theirs here, unless the owner asks.
   a conference short of it adds a series with some opponents (second
   meetings at the other rink, or third meetings; one more meeting a pair at
   most, nearby rivals more often), the same number for every member;
-  non-conference series against a different team each time fill to
-  `maxMatches` (34) games, and teams left short take over a series between
+  non-conference: a series against every team from the other conferences
+  (the owner's rule, Dec. 2026; a single game instead where a team would go
+  past the cap; `settings.ncEveryone: false` turns it off), then more
+  series fill to `maxMatches` (34) games, and teams left short take over a series between
   two others (a far-off conference's neighbors fill up with each other
   first). The older 'split'/'twice' and 'single'/'series'
   settings still work. Weekends are spread over `regWeeks` (22),
